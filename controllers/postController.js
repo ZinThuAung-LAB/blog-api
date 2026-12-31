@@ -215,6 +215,52 @@ async function updatePublishStatus(req, res) {
   }
 }
 
+async function deletePost(req, res) {
+  try {
+    const postId = Number(req.params.postId);
+
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
+    }
+
+    const existingPost = await prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+    });
+
+    if (!existingPost) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    if (existingPost.authorId !== req.user.userId) {
+      return res.status(403).json({
+        message: "You are not allowed to delete this post",
+      });
+    }
+
+    await prisma.post.delete({
+      where: {
+        id: postId,
+      },
+    });
+
+    return res.status(200).json({
+      message: "Post deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete post error:", error);
+
+    return res.status(500).json({
+      message: "Failed to delete post",
+    });
+  }
+}
+
 module.exports = {
   createPost,
   getPublishedPosts,
@@ -222,4 +268,5 @@ module.exports = {
   getAllPosts,
   updatePost,
   updatePublishStatus,
+  deletePost,
 };

@@ -18,4 +18,6 @@ postRouter.patch(
   postController.updatePublishStatus,
 );
 
+postRouter.delete("/:postId", authenticateToken, postController.deletePost);
+
 module.exports = postRouter;
