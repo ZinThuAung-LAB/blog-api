@@ -1,6 +1,7 @@
 const prisma = require("./db");
 const express = require("express");
 const authRouter = require("./routes/authRouter");
+const postRouter = require("./routes/postRouter");
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/auth", authRouter);
+app.use("/posts", postRouter);
 
 app.get("/health", (req, res) => {
   res.status(200).json({
