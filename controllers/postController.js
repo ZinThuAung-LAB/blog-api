@@ -104,9 +104,122 @@ async function getAllPosts(req, res) {
   }
 }
 
+async function updatePost(req, res) {
+  try {
+    const postId = Number(req.params.postId);
+    const { title, content } = req.body;
+
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
+    }
+
+    if (!title || !content) {
+      return res.status(400).json({
+        message: "Title and content are required.",
+      });
+    }
+
+    const existingPost = await prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+    });
+
+    if (!existingPost) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    if (existingPost.authorId !== req.user.userId) {
+      return res.status(403).json({
+        message: "You are not allowed to update this post",
+      });
+    }
+
+    const updatedPost = await prisma.post.update({
+      where: {
+        id: postId,
+      },
+      data: {
+        title,
+        content,
+      },
+    });
+
+    return res.status(200).json({
+      message: "Post updated successfully",
+      post: updatedPost,
+    });
+  } catch (error) {
+    console.error("Update Post error:", error);
+
+    return res.status(500).json({
+      message: "Failed to update post",
+    });
+  }
+}
+
+async function updatePublishStatus(req, res) {
+  try {
+    const postId = Number(req.params.postId);
+    const { published } = req.body;
+
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
+    }
+
+    if (typeof published !== "boolean") {
+      return res.status(400).json({
+        message: "Publish must be a boolean",
+      });
+    }
+
+    const existingPost = await prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+    });
+
+    if (!existingPost) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    const updatedPost = await prisma.post.update({
+      where: {
+        id: postId,
+      },
+      data: {
+        published,
+      },
+    });
+
+    return res.status(200).json({
+      message: published
+        ? "Post published successfully"
+        : "Post unpublished successfully",
+      post: updatedPost,
+    });
+  } catch (error) {
+    console.error("Update publish staus error:", error);
+
+    return res.status(500).json({
+      message: "Failed to update publish status",
+    });
+  }
+}
+
 module.exports = {
   createPost,
   getPublishedPosts,
   getPublishedPost,
   getAllPosts,
+  updatePost,
+  updatePublishStatus,
 };
